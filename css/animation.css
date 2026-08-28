@@ -1,0 +1,128 @@
+/* ==========================================================================
+   Animations & Transitions
+   ========================================================================== */
+
+/* Neon Pulsing for Status Badges and Highlights */
+@keyframes neonPulse {
+  0%, 100% {
+    box-shadow: 0 0 15px rgba(56, 189, 248, 0.4), 0 0 30px rgba(99, 102, 241, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 25px rgba(56, 189, 248, 0.8), 0 0 45px rgba(99, 102, 241, 0.5);
+  }
+}
+
+@keyframes urgentPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
+  }
+  50% {
+    transform: scale(1.02);
+    box-shadow: 0 0 30px rgba(239, 68, 68, 0.9), 0 0 50px rgba(244, 63, 94, 0.6);
+  }
+}
+
+@keyframes warningBlink {
+  0%, 100% {
+    opacity: 1;
+    color: #f59e0b;
+    text-shadow: 0 0 15px rgba(245, 158, 11, 0.8);
+  }
+  50% {
+    opacity: 0.6;
+    color: #ef4444;
+    text-shadow: 0 0 25px rgba(239, 68, 68, 0.9);
+  }
+}
+
+/* Bell Swing Animation for Class Start Overlay */
+@keyframes bellRing {
+  0%, 100% {
+    transform: rotate(0deg) scale(1);
+  }
+  15% {
+    transform: rotate(18deg) scale(1.1);
+  }
+  30% {
+    transform: rotate(-18deg) scale(1.1);
+  }
+  45% {
+    transform: rotate(12deg) scale(1.05);
+  }
+  60% {
+    transform: rotate(-12deg) scale(1.05);
+  }
+  75% {
+    transform: rotate(6deg);
+  }
+  90% {
+    transform: rotate(-6deg);
+  }
+}
+
+/* Smooth Fade & Slide In */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes zoomIn {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+/* Floating animation for subtle background elements */
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+/* Animation Classes */
+.animate-fadeIn {
+  animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-zoomIn {
+  animation: zoomIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-bell {
+  animation: bellRing 1.8s ease-in-out infinite;
+  transform-origin: top center;
+  display: inline-block;
+}
+
+.urgent-state {
+  animation: urgentPulse 1s ease-in-out infinite !important;
+  border-color: rgba(239, 68, 68, 0.6) !important;
+}
+
+.warning-digits {
+  animation: warningBlink 1s ease-in-out infinite !important;
+}

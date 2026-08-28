@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>16:9 쉬는 시간 스마트 알람 & 수업 미디어 디스플레이</title>
+  
+  <!-- Pretendard & JetBrains Mono Fonts -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animation.css">
+</head>
+<body>
+
+  <!-- 16:9 Aspect Ratio Display Viewport -->
+  <main id="app-viewport">
+    
+    <!-- Top Header Bar -->
+    <header class="header-bar">
+      <div class="brand-section">
+        <div class="brand-badge">
+          <div class="brand-dot"></div>
+          <span>BREAK TIME DISPLAY</span>
+        </div>
+      </div>
+
+      <!-- Period Switcher Tabs (1~7교시) -->
+      <nav class="period-tabs-nav" id="period-tabs-nav" aria-label="교시 바로가기">
+        <!-- Dynamically populated by profile.js -->
+      </nav>
+
+      <!-- Live Date & Day -->
+      <div class="header-date-box" id="header-date">
+        2026년 8월 27일 (목)
+      </div>
+    </header>
+
+    <!-- Main Content Stage (Split or Centered) -->
+    <section class="main-stage mode-split" id="main-stage">
+      
+      <!-- Left Pane: Media Display (Text / Image / Video / iframe) -->
+      <article id="media-container" aria-label="수업 자료 화면">
+        <!-- Dynamically injected by media.js -->
+      </article>
+
+      <!-- Right Pane: Clock & Countdown Timer -->
+      <article id="timer-container" aria-label="시계 및 쉬는 시간 타이머">
+        
+        <!-- Live Current Time Card -->
+        <div class="timer-card clock-card">
+          <div class="clock-header">
+            <span class="clock-label">CURRENT TIME (현재 시각)</span>
+          </div>
+          <div class="current-time-display">
+            <span id="current-time-digits">12:00</span>
+            <span class="current-time-seconds" id="current-time-seconds">:00</span>
+            <span class="current-time-ampm" id="current-time-ampm">PM</span>
+          </div>
+        </div>
+
+        <!-- Break Time Countdown Card -->
+        <div class="timer-card countdown-card">
+          <div class="countdown-header">
+            <div class="status-badge" id="status-badge">
+              ☕ <span>쉬는 시간 진행 중</span>
+            </div>
+            <div class="target-end-info">
+              종료 예정 시각: <span id="target-time-display">12:10</span>
+            </div>
+          </div>
+
+          <div class="countdown-main-area">
+            <div class="countdown-number-box">
+              <div class="countdown-digits" id="countdown-digits">10:00</div>
+              <div class="countdown-unit-labels">
+                <span>MINUTES</span>
+                <span>SECONDS</span>
+              </div>
+            </div>
+
+            <!-- Circular Progress Ring (SVG) -->
+            <div class="progress-ring-box">
+              <svg class="progress-ring-svg" viewBox="0 0 100 100">
+                <defs>
+                  <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#38bdf8" />
+                    <stop offset="100%" stop-color="#818cf8" />
+                  </linearGradient>
+                </defs>
+                <circle class="progress-ring-bg" cx="50" cy="50" r="42" />
+                <circle class="progress-ring-circle" id="progress-circle" cx="50" cy="50" r="42" />
+              </svg>
+              <div class="progress-ring-text" id="progress-percent-text">0%</div>
+            </div>
+          </div>
+
+          <!-- Linear Progress Bar -->
+          <div class="progress-bar-container">
+            <div class="progress-bar-fill" id="progress-bar-fill"></div>
+          </div>
+
+          <!-- Quick Actions Bar -->
+          <div class="timer-quick-actions">
+            <button class="quick-btn" id="btn-timer-pause" title="단축키: Space">⏸ 일시정지</button>
+            <button class="quick-btn" id="btn-add-1m">+1분</button>
+            <button class="quick-btn" id="btn-add-5m">+5분</button>
+          </div>
+        </div>
+
+      </article>
+    </section>
+
+    <!-- Floating Presentation Controls (Fade out on idle) -->
+    <div class="floating-controls" id="floating-controls">
+      <button class="floating-btn" id="btn-toggle-fullscreen" title="전체화면 (단축키: F)">⛶</button>
+      <button class="floating-btn" id="btn-open-settings" title="설정 열기 (단축키: S)">⚙️</button>
+    </div>
+
+    <!-- Class Start Overlay (00:00 Timeout Celebration) -->
+    <div id="class-start-overlay">
+      <div class="overlay-bell-icon animate-bell">🔔</div>
+      <div class="overlay-subject-badge" id="overlay-subject-name">수업 준비 시간</div>
+      <h1 class="overlay-title" id="overlay-title">수업이 시작되었습니다!</h1>
+      <p class="overlay-subtitle">자리에 착석하여 교과서와 필기도구를 준비해 주세요.</p>
+      <button class="overlay-close-btn" id="btn-close-overlay">확인 (닫기)</button>
+    </div>
+
+    <!-- Settings Modal Window -->
+    <div id="settings-modal-backdrop">
+      <div id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
+        
+        <!-- Modal Header -->
+        <div class="modal-header">
+          <h2 class="modal-title" id="modal-heading">⚙️ 쉬는 시간 알람 및 미디어 설정</h2>
+          <button class="modal-close-btn" id="btn-close-settings" aria-label="닫기">✕</button>
+        </div>
+
+        <!-- Modal Tab Bar -->
+        <div class="modal-nav-tabs">
+          <button class="modal-tab-btn active" data-target="tab-profile">📋 교시별 프로필 & 미디어</button>
+          <button class="modal-tab-btn" data-target="tab-timer">⏱️ 타이머 & 시간표</button>
+          <button class="modal-tab-btn" data-target="tab-audio">🔔 알람 & 사운드</button>
+          <button class="modal-tab-btn" data-target="tab-system">🎨 테마 & 데이터 관리</button>
+        </div>
+
+        <!-- Modal Body -->
+        <div class="modal-body">
+          
+          <!-- Tab 1: Profile & Media Management -->
+          <div class="tab-pane active" id="tab-profile">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="modal-period-select">설정할 교시 선택</label>
+                <select class="form-select" id="modal-period-select">
+                  <option value="0">1교시</option>
+                  <option value="1">2교시</option>
+                  <option value="2">3교시</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="modal-subject-name">교시별 라벨 / 메모 (선택)</label>
+                <input type="text" class="form-input" id="modal-subject-name" placeholder="비워두셔도 됩니다">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="modal-break-duration">쉬는 시간 길이 (분)</label>
+                <input type="number" class="form-input" id="modal-break-duration" min="1" max="180" value="10">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="modal-media-type">좌측 미디어 유형</label>
+                <select class="form-select" id="modal-media-type">
+                  <option value="text">📢 공지 문구 / 안내 텍스트</option>
+                  <option value="image">🖼️ 이미지 (업로드 / URL / 슬라이드)</option>
+                  <option value="video">🎬 동영상 (YouTube / 로컬 MP4)</option>
+                  <option value="iframe">🌐 웹 슬라이드 / 문서 (iframe)</option>
+                  <option value="none">❌ 미디어 미표시 (시계 중앙 집중)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Media Sub-form: Text -->
+            <div class="form-group" id="media-group-text">
+              <label class="form-label" for="media-text-badge-input">상단 뱃지 문구</label>
+              <input type="text" class="form-input" id="media-text-badge-input" placeholder="예: 1교시 종료 / 2교시 안내">
+
+              <label class="form-label" for="media-text-title-input" style="margin-top: 8px;">메인 제목</label>
+              <input type="text" class="form-input" id="media-text-title-input" placeholder="예: 국어 수업이 끝났습니다">
+
+              <label class="form-label" for="media-text-body-input" style="margin-top: 8px;">상세 안내 내용 (Markdown / 줄바꿈 지원)</label>
+              <textarea class="form-textarea" id="media-text-body-input" placeholder="쉬는 시간 동안 준비할 내용 및 공지사항을 작성하세요."></textarea>
+            </div>
+
+            <!-- Media Sub-form: Image -->
+            <div class="form-group" id="media-group-image" style="display: none;">
+              <label class="form-label">이미지 파일 업로드 또는 이미지 웹 URL</label>
+              <div class="file-dropzone" id="image-dropzone">
+                <div class="dropzone-icon">📁</div>
+                <div class="dropzone-text" id="image-dropzone-text">이미지 파일을 클릭하여 선택하거나 이곳에 드래그하세요 (PNG, JPG, WebP)</div>
+                <input type="file" id="media-image-file-input" accept="image/*" style="display: none;">
+              </div>
+              <input type="url" class="form-input" id="media-img-url-input" placeholder="또는 이미지 웹 주소 (https://...)" style="margin-top: 8px;">
+            </div>
+
+            <!-- Media Sub-form: Video -->
+            <div class="form-group" id="media-group-video" style="display: none;">
+              <label class="form-label" for="media-video-url-input">YouTube 링크 또는 비디오 파일 URL</label>
+              <input type="text" class="form-input" id="media-video-url-input" placeholder="예: https://www.youtube.com/watch?v=xxxxxx">
+              <span class="form-hint">YouTube 영상은 자동 음소거 및 무한 반복으로 자동 재생됩니다.</span>
+            </div>
+
+            <!-- Media Sub-form: iframe -->
+            <div class="form-group" id="media-group-iframe" style="display: none;">
+              <label class="form-label" for="media-iframe-url-input">웹페이지 / 슬라이드 URL</label>
+              <input type="url" class="form-input" id="media-iframe-url-input" placeholder="https://example.com 또는 Google Slides 링크">
+            </div>
+          </div>
+
+          <!-- Tab 2: Direct Timer Adjustment -->
+          <div class="tab-pane" id="tab-timer">
+            <div class="form-group">
+              <label class="form-label" for="setting-target-time">
+                <span>직접 종료 예정 시각 지정</span>
+                <span class="form-hint">현재 시간 이후의 특정 시각을 지정하여 카운트다운을 시작합니다.</span>
+              </label>
+              <input type="time" class="form-input" id="setting-target-time">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">단축키 안내</label>
+              <div style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.8; background: var(--input-bg); padding: 14px 18px; border-radius: 10px; border: 1px solid var(--input-border);">
+                • <code>Space</code> : 타이머 일시정지 / 재개<br>
+                • <code>1 ~ 3</code> : 1~3교시 프로필 즉시 전환 및 타이머 시작<br>
+                • <code>F</code> : 전체화면 켜기 / 끄기<br>
+                • <code>S</code> : 설정 창 열기<br>
+                • <code>Esc</code> : 모달 창 또는 수업 시작 알림 닫기
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 3: Sound & TTS -->
+          <div class="tab-pane" id="tab-audio">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="setting-sound-type">알람 종소리 종류</label>
+                <select class="form-select" id="setting-sound-type">
+                  <option value="school_bell">🔔 학교 종소리 (Westminster 멜로디)</option>
+                  <option value="chime">🎵 맑은 딩동댕 차임</option>
+                  <option value="digital">⏰ 디지털 비프음</option>
+                  <option value="custom">📁 커스텀 사용자 오디오 파일</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">사운드 테스트</label>
+                <button type="button" class="btn-secondary" id="btn-test-sound" style="height: 42px;">🔊 사운드 미리듣기</button>
+              </div>
+            </div>
+
+            <!-- Custom Sound File Loader -->
+            <div class="form-group" id="custom-sound-box">
+              <label class="form-label">커스텀 알람 사운드 파일 (MP3 / WAV)</label>
+              <input type="file" class="form-input" id="custom-sound-file-input" accept="audio/*">
+              <span class="form-hint" id="custom-sound-name">등록된 커스텀 사운드가 없습니다.</span>
+            </div>
+
+            <!-- Volume Slider -->
+            <div class="form-group">
+              <label class="form-label">마스터 음량 조절</label>
+              <div class="range-container">
+                <input type="range" class="range-input" id="setting-volume-range" min="0" max="100" value="80">
+                <span class="range-val-badge" id="volume-value-text">80%</span>
+              </div>
+            </div>
+
+            <!-- Pre-warning & TTS Toggles -->
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <div class="toggle-title">종료 전 예비 알림음 (1분 전 / 30초 전)</div>
+                <div class="toggle-desc">쉬는 시간이 얼마 남지 않았을 때 부드러운 사전 차임벨을 울립니다.</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="setting-warning-toggle" checked>
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <div class="toggle-title">음성 안내 (TTS)</div>
+                <div class="toggle-desc">00:00 도달 시 "수업 준비를 위해 착석해 주세요" 음성을 송출합니다.</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="setting-tts-toggle" checked>
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Tab 4: Theme & System Data -->
+          <div class="tab-pane" id="tab-system">
+            <div class="form-group">
+              <label class="form-label">디스플레이 테마 모드</label>
+              <div class="btn-group-pills">
+                <button type="button" class="pill-btn active" id="theme-btn-dark">🌙 다크 네온 모드 (권장)</button>
+                <button type="button" class="pill-btn" id="theme-btn-light">☀️ 라이트 클린 모드</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">설정 데이터 백업 및 복원 (JSON)</label>
+              <div class="btn-group-pills">
+                <button type="button" class="btn-secondary" id="btn-export-json">💾 현재 설정 백업 다운로드</button>
+                <label class="btn-secondary" style="cursor: pointer;">
+                  📂 백업 파일 불러오기
+                  <input type="file" id="json-import-input" accept=".json" style="display: none;">
+                </label>
+                <button type="button" class="btn-secondary" id="btn-reset-defaults" style="color: var(--accent-rose);">🔄 초기 기본값으로 리셋</button>
+              </div>
+              <span class="form-hint">다른 교실이나 컴퓨터로 설정을 이동할 때 백업 파일을 활용하세요.</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="modal-footer">
+          <button class="btn-secondary" id="btn-cancel-settings">취소</button>
+          <button class="btn-primary" id="btn-save-settings">설정 저장 및 적용</button>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Subsystem JavaScript Modules -->
+  <script src="js/audio.js"></script>
+  <script src="js/media.js"></script>
+  <script src="js/timer.js"></script>
+  <script src="js/profile.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
